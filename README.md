@@ -1,2 +1,228 @@
-# Enviro365
-Full stack investor withdrawal system (Spring Boot and UI) - Portfolio views, Submit requests, Enforce validation rules and Export reports
+<div align="center">
+  <h1>🌱 Enviro365</h1>
+  <p>
+    <strong>Smart Investor Portfolio & Withdrawal Platform</strong>
+  </p>
+  <p>
+    <img src="https://img.shields.io/badge/Java-17-orange?style=for-the-badge&logo=java" alt="Java 17" />
+    <img src="https://img.shields.io/badge/Spring%20Boot-3.3.4-6DB33F?style=for-the-badge&logo=springboot" alt="Spring Boot" />
+    <img src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react" alt="React" />
+    <img src="https://img.shields.io/badge/Vite-5-646CFF?style=for-the-badge&logo=vite" alt="Vite" />
+    <img src="https://img.shields.io/badge/H2-Database-FF7F50?style=for-the-badge&logo=h2" alt="H2" />
+  </p>
+</div>
+
+<div align="center">
+  <p>
+    <span style="color:#2e8b57; font-weight:bold;">🚀 Invest smarter</span>
+    <span style="color:#1f5f3d; font-weight:bold;"> • </span>
+    <span style="color:#2e8b57; font-weight:bold;">📊 Track your portfolio</span>
+    <span style="color:#1f5f3d; font-weight:bold;"> • </span>
+    <span style="color:#2e8b57; font-weight:bold;">💸 Manage withdrawals securely</span>
+  </p>
+</div>
+
+## ✨ Overview
+
+Enviro365 is a full-stack investor platform designed to help users:
+
+- view their portfolio and holdings
+- understand their balance and account position
+- create withdrawal requests
+- receive validation feedback based on business rules
+- export financial statements in CSV format
+- get guided financial support from the Mr Penny assistant
+
+This system combines a modern React frontend with a Spring Boot backend and an in-memory H2 database, making it practical for demos, testing, and further product development.
+
+---
+
+## 🧭 How the system works
+
+### 1. Login and registration
+Users start on the login screen. From there they can:
+
+- log in with an existing account
+- create a new investor profile
+- complete a multi-step registration form
+
+During registration, the user enters personal and financial information such as:
+
+- first name and surname
+- South African ID number
+- email and phone number
+- address and occupation
+- financial goals and risk preferences
+- credit score and net worth
+
+Once the form is completed, the dashboard loads with the user's profile and portfolio details.
+
+### 2. Portfolio dashboard
+After login or registration, the dashboard shows:
+
+- investor name and profile summary
+- available balance and account value
+- portfolio holdings
+- asset categories such as Stock and Bond
+- recent withdrawal activity
+- export options
+
+The dashboard is designed to reflect the actual information entered by the user, not placeholder data.
+
+### 3. Withdrawal request flow
+From the dashboard the user can submit a withdrawal request by entering:
+
+- amount to withdraw
+- reason for withdrawal
+- duration period
+
+The backend validates the request before approving it. If the request fails, the system explains why.
+
+### 4. Business rules
+The withdrawal process checks the following:
+
+- ✅ age rules for retirement withdrawals
+- ✅ available cash must be enough for the requested amount
+- ✅ amount cannot exceed 90% of the balance
+- ✅ user must be employed
+- ✅ credit score must be at least 600
+
+If validation fails, the user sees a clear rejection message from the system and from Mr Penny.
+
+### 5. Export statements
+Users can export their withdrawal history or statements as CSV files for reporting or record keeping.
+
+### 6. Mr Penny assistant
+The assistant provides financial guidance and explains approvals or rejections using a friendly conversational tone.
+
+---
+
+## 🖱️ Which buttons to use
+
+Here is the main flow a user should follow:
+
+### On the login screen
+- Click: `Create Account` to register a new investor
+- Or enter your username and password and click `Login`
+
+### During registration
+- Click: `Next` to move to the second registration page
+- Click: `Create Profile` to finish the account setup
+- After completion, a success popup appears
+
+### On the dashboard
+- Use `Withdraw Funds` to open the withdrawal form
+- Enter the amount and reason
+- Click `Submit Withdrawal Request`
+- Use `Download Withdrawal History` to export CSV data
+
+### For statements
+- Click the export button in the dashboard or withdrawal section
+- Save the CSV file to your system
+
+### For chatbot support
+- Open the Mr Penny panel or assistant area
+- Ask questions or read the automatic guidance after withdrawal actions
+
+---
+
+## 🚀 Quick start
+
+### Prerequisites
+
+- Java 17+
+- Maven 3.6+
+- Node.js 18+
+- npm
+
+### Run the project
+
+```bash
+# install dependencies
+make install
+
+# run all services
+make run-all
+```
+
+Alternatively:
+
+```bash
+cd packages/backend
+mvn spring-boot:run
+
+cd packages/frontend
+npm install
+npm run dev
+```
+
+---
+
+## 🧱 Project structure
+
+```text
+Enviro365/
+├── README.md
+├── SETUP.md
+├── reference.md
+├── Makefile
+├── package.json
+├── packages/
+│   ├── backend/
+│   │   ├── pom.xml
+│   │   ├── README.md
+│   │   └── src/
+│   ├── frontend/
+│   │   ├── package.json
+│   │   ├── vite.config.js
+│   │   └── src/
+│   └── api/
+│       ├── package.json
+│       └── src/
+└── ...
+```
+
+---
+
+## 🔧 Main technologies used
+
+- Java 17 + Spring Boot 3.3.4
+- React 18 + Vite
+- H2 in-memory database
+- Maven for backend build
+- CSV export for financial reporting
+- REST APIs for portfolio and withdrawal communication
+
+---
+
+## 📌 What this system helps with
+
+- manage investor portfolios
+- validate withdrawal requests before approval
+- protect users from invalid financial actions
+- improve decision-making with guided business rules
+- give clear financial reporting and export options
+
+---
+
+## 💡 Best user experience flow
+
+1. Register as an investor
+2. Review your profile and portfolio dashboard
+3. Submit a withdrawal request
+4. Read the validation result or approval message
+5. Download the CSV report if needed
+6. Use the Mr Penny assistant for support
+
+---
+
+## 📣 Project purpose
+
+Enviro365 was built to combine financial visibility, portfolio tracking, and withdrawal governance in a simple and user-friendly experience. It is suitable for onboarding users, testing investment workflows, and demonstrating how a modern fintech system can combine core business logic with an accessible interface.
+
+---
+
+<div align="center">
+  <h2>✅ Built for smarter investing</h2>
+  <p><strong>Enviro365</strong> helps users manage portfolios with confidence, clarity, and control.</p>
+</div>
