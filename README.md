@@ -28,10 +28,12 @@ Enviro365 is a full-stack investor platform designed to help users:
 
 - view their portfolio and holdings
 - understand their balance and account position
+- create a username and generated password during registration
 - create withdrawal requests
+- receive age-based withdrawal restrictions and retirement reminders
 - receive validation feedback based on business rules
 - export financial statements in CSV format
-- get guided financial support from the Mr Penny assistant
+- get guided financial support from the `365` assistant chatbox
 
 This system combines a modern React frontend with a Spring Boot backend and an in-memory H2 database, making it practical for demos, testing, and further product development.
 
@@ -48,7 +50,9 @@ Users start on the login screen. From there they can:
 
 During registration, the user enters personal and financial information such as:
 
+- username and generated password, which can be edited before submission
 - first name and surname
+- date of birth, used to calculate age
 - South African ID number
 - email and phone number
 - address and occupation
@@ -57,15 +61,20 @@ During registration, the user enters personal and financial information such as:
 
 Once the form is completed, the dashboard loads with the user's profile and portfolio details.
 
-### 2. Portfolio dashboard
-After login or registration, the dashboard shows:
+The password must contain at least one letter and one number. User credentials are required for
+future logins during the current application session. An unknown username displays
+`User does not exist, create account`.
 
-- investor name and profile summary
-- available balance and account value
-- portfolio holdings
-- asset categories such as Stock and Bond
-- recent withdrawal activity
-- export options
+### 2. Portfolio dashboard
+After login or registration, the dashboard provides:
+
+- summary metrics for portfolio value, cash, net worth, and credit score
+- a `Menu` button for `Personal Information`, `Portfolio Overview`, `Withdrawal Form`, and
+  `Learn More About Investments`
+- personal information including date of birth and calculated age
+- portfolio holdings and asset values
+- investment descriptions and risk guidance
+- withdrawal history and CSV export options
 
 The dashboard is designed to reflect the actual information entered by the user, not placeholder data.
 
@@ -78,6 +87,9 @@ From the dashboard the user can submit a withdrawal request by entering:
 
 The backend validates the request before approving it. If the request fails, the system explains why.
 
+Frontend age rules also prevent users under 21 from submitting withdrawals. Users aged 60 to 64
+receive a chat reminder that retirement at 65 is approaching.
+
 ### 4. Business rules
 The withdrawal process checks the following:
 
@@ -87,13 +99,14 @@ The withdrawal process checks the following:
 - ✅ user must be employed
 - ✅ credit score must be at least 600
 
-If validation fails, the user sees a clear rejection message from the system and from Mr Penny.
+If validation fails, the user sees a clear rejection message from the system and from `365`.
 
 ### 5. Export statements
 Users can export their withdrawal history or statements as CSV files for reporting or record keeping.
 
-### 6. Mr Penny assistant
-The assistant provides financial guidance and explains approvals or rejections using a friendly conversational tone.
+### 6. `365` assistant chatbox
+The `365 ☎️` chatbox sends welcome messages, reports withdrawal activity, confirms navigation,
+provides Help instructions, sends birthday and retirement reminders, and offers investment tips.
 
 ---
 
@@ -102,27 +115,31 @@ The assistant provides financial guidance and explains approvals or rejections u
 Here is the main flow a user should follow:
 
 ### On the login screen
-- Click: `Create Account` to register a new investor
+- Click `Create Account` to register a new investor
 - Or enter your username and password and click `Login`
 
 ### During registration
-- Click: `Next` to move to the second registration page
-- Click: `Create Profile` to finish the account setup
-- After completion, a success popup appears
+- Enter a username and date of birth
+- Click `Generate Password`, or edit the generated password. It must contain letters and numbers.
+- Click `Next Page` to move to financial information
+- Click `Complete Registration` to finish the account setup
+- After completion, a welcome message appears in `365`
 
 ### On the dashboard
-- Use `Withdraw Funds` to open the withdrawal form
-- Enter the amount and reason
-- Click `Submit Withdrawal Request`
-- Use `Download Withdrawal History` to export CSV data
+- Click `Menu` and choose the section you want to view
+- Use `Portfolio Overview` to inspect holdings and values
+- Use `Withdrawal Form` to submit an eligible request
+- Open `365 ☎️` for Help, investment tips, and activity messages
 
 ### For statements
 - Click the export button in the dashboard or withdrawal section
 - Save the CSV file to your system
 
-### For chatbot support
-- Open the Mr Penny panel or assistant area
-- Ask questions or read the automatic guidance after withdrawal actions
+### For assistant support
+- Open the `365 ☎️` chatbox
+- Click `Help` for navigation instructions
+- Ask about investments, portfolios, or withdrawals
+- Read automatic guidance after profile, login, navigation, and withdrawal actions
 
 ---
 
@@ -141,7 +158,30 @@ Here is the main flow a user should follow:
 # install dependencies
 make install
 
-# run all services
+# run the complete system and open the website
+make play
+```
+
+`make play` starts the Spring Boot backend, Node API, and Vite frontend, then opens
+`http://localhost:5173` in the default browser. Press `Ctrl+C` in the terminal to stop all
+services. If the browser cannot be opened automatically, visit the URL manually.
+
+### Windows without Make
+
+If `make` is not recognized, use the npm launcher instead:
+
+```powershell
+npm.cmd run install:all
+npm.cmd run play
+```
+
+`npm.cmd run play` runs the Windows PowerShell launcher in `scripts/play.ps1`, opens the website,
+and starts the backend, API, and frontend in separate service windows. Press Enter in the launcher
+window to stop the services. Java 17, Maven, and Node.js must be installed and available on PATH.
+
+To start the services without opening a browser, use:
+
+```bash
 make run-all
 ```
 
@@ -212,7 +252,7 @@ Enviro365/
 3. Submit a withdrawal request
 4. Read the validation result or approval message
 5. Download the CSV report if needed
-6. Use the Mr Penny assistant for support
+6. Use the `365 ☎️` assistant for support
 
 ---
 

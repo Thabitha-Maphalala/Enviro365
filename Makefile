@@ -1,4 +1,4 @@
-.PHONY: help install build run-backend run-frontend run-all clean test
+.PHONY: help install build build-backend build-frontend run-backend run-frontend run-api run-all run-dev play clean test format info docs
 
 # Colors for output
 GREEN := \033[0;32m
@@ -13,6 +13,7 @@ help:
 	@echo "  make build-backend    - Build backend only"
 	@echo "  make build-frontend   - Build frontend only"
 	@echo "  make run-all          - Run entire system (backend + frontend)"
+	@echo "  make play             - Run the entire system and open the website"
 	@echo "  make run-backend      - Run backend only"
 	@echo "  make run-frontend     - Run frontend only"
 	@echo "  make clean            - Clean build artifacts"
@@ -75,6 +76,24 @@ run-all:
 	sleep 2 && \
 	$(MAKE) run-frontend; \
 	wait
+
+# Run the complete system and open the frontend in a browser
+play:
+	@echo "$(GREEN)Starting Enviro365 and opening the website...$(NC)"
+	@echo "$(BLUE)Website: http://localhost:5173$(NC)"
+	@$(MAKE) run-all & \
+	services_pid=$$!; \
+	sleep 5; \
+	if command -v xdg-open >/dev/null 2>&1; then \
+		xdg-open http://localhost:5173 >/dev/null 2>&1 & \
+	elif command -v open >/dev/null 2>&1; then \
+		open http://localhost:5173 >/dev/null 2>&1 & \
+	elif command -v cmd.exe >/dev/null 2>&1; then \
+		cmd.exe /c start "" http://localhost:5173; \
+	else \
+		echo "Open http://localhost:5173 in your browser."; \
+	fi; \
+	wait $$services_pid
 
 # Run backend and frontend only (no API)
 run-dev:

@@ -99,6 +99,17 @@ cd C:\Users\YourUsername\Enviro365
 make install
 ```
 
+On Windows systems where `make` is not recognized, use the npm scripts instead:
+
+```powershell
+npm.cmd run install:all
+npm.cmd run play
+```
+
+The `play` script starts the backend, API, and frontend in separate PowerShell windows and opens
+the website at `http://localhost:5173`. It requires Node.js, Java 17, and Maven to be installed
+and available on PATH.
+
 ### Option B: Manual Installation
 
 **Backend:**
@@ -130,6 +141,12 @@ cd ../..
 
 ```bash
 make run-all
+```
+
+Windows alternative:
+
+```powershell
+npm.cmd run play
 ```
 
 This starts:
