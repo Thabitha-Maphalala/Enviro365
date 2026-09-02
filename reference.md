@@ -41,23 +41,7 @@ It helped keep the project organized and made changes easier to apply across the
 
 ---
 
-## 3. AI-assisted documentation generation
-
-### Purpose
-AI was also used to write and improve project documentation.
-
-### How it contributed
-- generated project overview and system explanations for non-technical users
-- created setup guidance for developers and testers
-- structured README content in a more readable and attractive format
-- documented the workflow of the system and user actions clearly
-
-### Why it mattered
-Documentation is critical for handover, onboarding, and future development. The AI help made it easier to explain the system in plain language.
-
----
-
-## 4. AI for troubleshooting and validation
+## 3. AI for troubleshooting and validation
 
 ### Purpose
 AI was used to review the code and diagnose implementation issues.
@@ -73,11 +57,6 @@ AI was used to review the code and diagnose implementation issues.
 This reduced debugging time and helped ensure the project logic matched the user requirements.
 
 ---
-
-## 5. AI for project planning and structure
-
-### Purpose
-AI assisted with planning and organizing the solution into modular parts.
 
 ### How it contributed
 - defined the monorepo layout
