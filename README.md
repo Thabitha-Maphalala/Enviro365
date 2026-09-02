@@ -8,6 +8,7 @@
     <img src="https://img.shields.io/badge/Spring%20Boot-3.3.4-6DB33F?style=for-the-badge&logo=springboot" alt="Spring Boot" />
     <img src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react" alt="React" />
     <img src="https://img.shields.io/badge/Vite-5-646CFF?style=for-the-badge&logo=vite" alt="Vite" />
+    <img src="https://img.shields.io/badge/Node.js-LTS-339933?style=for-the-badge&logo=node.js" alt="Node.js" />
     <img src="https://img.shields.io/badge/H2-Database-FF7F50?style=for-the-badge&logo=h2" alt="H2" />
   </p>
 </div>
@@ -147,12 +148,22 @@ Here is the main flow a user should follow:
 
 ### Prerequisites
 
-- Java 17+
-- Maven 3.6+
-- Node.js 18+
-- npm
+Before running this project, install:
 
-### Run the project
+- **Java JDK 17** — https://adoptium.net/
+- **Maven 3.9+** — https://maven.apache.org/download.cgi
+- **Node.js 18+ (LTS)** — https://nodejs.org/ (includes npm)
+- **Make** (macOS/Linux only — comes built-in; Windows users, see below)
+
+Verify installs:
+```bash
+java -version
+mvn -version
+node -version
+npm -version
+```
+
+### Run the project (macOS/Linux)
 
 ```bash
 # install dependencies
@@ -166,26 +177,34 @@ make play
 `http://localhost:5173` in the default browser. Press `Ctrl+C` in the terminal to stop all
 services. If the browser cannot be opened automatically, visit the URL manually.
 
-### Windows without Make
+### Run the project (Windows)
 
-If `make` is not recognized, use the npm launcher instead:
+Windows does not ship with `make` by default, so use the npm launcher instead — no extra install needed beyond Java, Maven, and Node.js from Prerequisites above:
 
 ```powershell
 npm.cmd run install:all
 npm.cmd run play
 ```
 
-`npm.cmd run play` runs the Windows PowerShell launcher in `scripts/play.ps1`, opens the website,
-and starts the backend, API, and frontend in separate service windows. Press Enter in the launcher
-window to stop the services. Java 17, Maven, and Node.js must be installed and available on PATH.
+`npm.cmd run play` runs the PowerShell launcher in `scripts/play.ps1`, opens the website, and
+starts the backend, API, and frontend in separate service windows. **Press Enter in the launcher
+window to stop all services.**
 
-To start the services without opening a browser, use:
+If you'd rather use `make` on Windows, you can install it manually:
+```powershell
+winget install GnuWin32.Make
+```
+Then restart your terminal and run `make install` / `make play` as on macOS/Linux. Note that some
+job-control syntax in the Makefile may behave differently on native Windows shells — the npm
+launcher above is the more reliable path for Windows.
+
+### Run services individually (no browser auto-open)
 
 ```bash
 make run-all
 ```
 
-Alternatively:
+Alternatively, start each service by hand:
 
 ```bash
 cd packages/backend
@@ -198,13 +217,41 @@ npm run dev
 
 ---
 
+## 🛠️ Troubleshooting
+
+**`make` / `mvn` / `java` / `npm` not recognized**
+These tools must be installed and available on your system PATH before running the project. See
+Prerequisites above. After installing anything, fully close and reopen your terminal — PATH
+changes don't apply to already-open windows.
+
+**Ports already in use (8080, 5173, 4000)**
+Something else on your machine is using one of the ports the backend (8080), frontend (5173), or
+API (4000) needs. Stop the conflicting process, or change the port in the relevant service's
+config.
+
+**Windows: `make play` fails with a path or job-control error**
+Use the npm launcher (`npm.cmd run play`) instead — see the Windows section above.
+
+---
+
+## 🗄️ H2 Console
+
+While the backend is running, you can inspect the in-memory database directly:
+
+- URL: http://localhost:8080/h2-console
+- JDBC URL: `jdbc:h2:mem:enviro365db`
+- User: `sa`
+- Password: *(leave empty)*
+
+---
+
 ## 🧱 Project structure
 
 ```text
 Enviro365/
 ├── README.md
-├── SETUP.md
-├── reference.md
+├── SETUP.md          # additional setup notes and environment details
+├── reference.md       # API endpoint reference and business rule docs
 ├── Makefile
 ├── package.json
 ├── packages/
@@ -222,12 +269,15 @@ Enviro365/
 └── ...
 ```
 
+See [`SETUP.md`](./SETUP.md) for deeper environment setup notes and [`reference.md`](./reference.md) for the full API endpoint reference.
+
 ---
 
 ## 🔧 Main technologies used
 
 - Java 17 + Spring Boot 3.3.4
 - React 18 + Vite
+- Node.js + Express (API layer)
 - H2 in-memory database
 - Maven for backend build
 - CSV export for financial reporting
