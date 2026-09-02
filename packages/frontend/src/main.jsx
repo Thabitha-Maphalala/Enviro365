@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import logo from './assets/logo.jpg';
 import './styles.css';
@@ -6,13 +6,14 @@ import './styles.css';
 const portfolioData = {
   investorName: 'Alicia Thompson',
   investorId: 'INV-1001',
+  dateOfBirth: '1985-04-18',
   accountBalance: 3864500.0,
   availableCash: 2629375.0,
   holdings: [
-    { symbol: 'AAPL', name: 'Apple Inc. (Stock)', type: 'Stock', quantity: 120, price: 2865.06, currency: 'ZAR' },
-    { symbol: 'MSFT', name: 'Microsoft (Stock)', type: 'Stock', quantity: 85, price: 6407.88, currency: 'ZAR' },
-    { symbol: 'V', name: 'Visa Inc. (Stock)', type: 'Stock', quantity: 160, price: 4343.04, currency: 'ZAR' },
-    { symbol: 'BND', name: 'Vanguard Bond ETF', type: 'Bond', quantity: 220, price: 1131.23, currency: 'ZAR' },
+    { symbol: 'AAPL', name: 'Growth Stocks', type: 'Stock', quantity: 120, price: 2865.06, currency: 'ZAR' },
+    { symbol: 'MSFT', name: 'Value stock', type: 'Stock', quantity: 85, price: 6407.88, currency: 'ZAR' },
+    { symbol: 'V', name: 'income stock', type: 'Stock', quantity: 160, price: 4343.04, currency: 'ZAR' },
+    { symbol: 'BND', name: 'penny stock', type: 'Bond', quantity: 220, price: 1131.23, currency: 'ZAR' },
   ],
   creditScore: 742,
   netWorth: 6493875.0,
@@ -25,10 +26,49 @@ const withdrawalHistory = [
   { id: 'WD-1017', date: '2026-05-30', amount: 81640, duration: 18, interestRate: 8.1, interest: 6589, status: 'Completed' },
 ];
 
+const investmentDetails = {
+  AAPL: {
+    title: 'Growth Stocks',
+    description: 'Shares in companies with the potential to grow revenue and earnings over time.',
+    risk: 'Moderate to high risk',
+  },
+  MSFT: {
+    title: 'Value stock',
+    description: 'Shares in an established company that may offer long-term value at a reasonable price.',
+    risk: 'Moderate risk',
+  },
+  V: {
+    title: 'income stock',
+    description: 'Shares in a business that may provide investors with regular dividend income.',
+    risk: 'Moderate risk',
+  },
+  BND: {
+    title: 'penny stock',
+    description: 'A bond fund that invests in a basket of fixed-income securities and can help balance a portfolio.',
+    risk: 'Lower risk',
+  },
+};
+
 // Validation functions
 const validateSAID = (id) => id.length === 13 && /^\d+$/.test(id);
 const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 const validatePhoneNumber = (phone) => /^\d{10}$/.test(phone.replace(/\D/g, ''));
+const validatePassword = (password) => /[A-Za-z]/.test(password) && /\d/.test(password);
+const calculateAge = (dateOfBirth) => {
+  if (!dateOfBirth) return null;
+  const birthDate = new Date(`${dateOfBirth}T00:00:00`);
+  const today = new Date();
+  let age = today.getFullYear() - birthDate.getFullYear();
+  const birthdayHasPassed = today.getMonth() > birthDate.getMonth()
+    || (today.getMonth() === birthDate.getMonth() && today.getDate() >= birthDate.getDate());
+  if (!birthdayHasPassed) age -= 1;
+  return age;
+};
+const createPassword = (username) => {
+  const usernamePart = username.trim().replace(/\s+/g, '').slice(0, 4);
+  const randomPart = Math.random().toString(36).slice(2, 8);
+  return `${usernamePart || 'user'}-${randomPart}!`;
+};
 
 function App() {
   const [authState, setAuthState] = useState('login'); // 'login', 'register-page1', 'register-page2', 'dashboard'
@@ -38,11 +78,14 @@ function App() {
   // Login state
   const [loginData, setLoginData] = useState({ username: '', password: '' });
   const [loginError, setLoginError] = useState('');
+  const [registeredUsers, setRegisteredUsers] = useState([]);
 
   // Registration page 1 state
   const [regPage1, setRegPage1] = useState({
+    username: '',
     firstName: '',
     surname: '',
+    dateOfBirth: '',
     saId: '',
     occupation: '',
     address: '',
@@ -50,6 +93,7 @@ function App() {
     cellPhone: '',
   });
   const [regPage1Errors, setRegPage1Errors] = useState({});
+  const [generatedPassword, setGeneratedPassword] = useState('');
 
   // Registration page 2 state
   const [regPage2, setRegPage2] = useState({
@@ -69,6 +113,12 @@ function App() {
   const [withdrawalReason, setWithdrawalReason] = useState('Emergency fund');
   const [withdrawalFormMessage, setWithdrawalFormMessage] = useState('');
   const [showHistory, setShowHistory] = useState(false);
+  const [dashboardView, setDashboardView] = useState('portfolio');
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [chatMessages, setChatMessages] = useState([]);
+  const [chatInput, setChatInput] = useState('');
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const chatNoticeKey = useRef('');
 
   // Use user profile data if available, otherwise use default portfolio data
   const currentPortfolioData = userProfile || portfolioData;
@@ -81,11 +131,63 @@ function App() {
     return 'R' + value.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   };
 
+  const addChatMessage = (message, sender = 'assistant') => {
+    setChatMessages((messages) => [...messages, { id: Date.now() + Math.random(), message, sender }]);
+    setIsChatOpen(true);
+  };
+
+  const currentAge = calculateAge(currentPortfolioData.dateOfBirth);
+
+  useEffect(() => {
+    if (authState !== 'dashboard' || !currentPortfolioData.dateOfBirth) return;
+    const noticeKey = `${currentPortfolioData.investorId}-${currentPortfolioData.dateOfBirth}`;
+    if (chatNoticeKey.current === noticeKey) return;
+    chatNoticeKey.current = noticeKey;
+
+    const today = new Date();
+    const birthDate = new Date(`${currentPortfolioData.dateOfBirth}T00:00:00`);
+    if (today.getMonth() === birthDate.getMonth() && today.getDate() === birthDate.getDate()) {
+      addChatMessage(`Happy birthday, ${currentPortfolioData.investorName}! We hope your new year brings you closer to your investment goals.`);
+    }
+    if (currentAge >= 60 && currentAge < 65) {
+      addChatMessage(`Retirement is around the corner at age 65. Consider reviewing your retirement plan and withdrawing retirement funds with professional guidance.`);
+    }
+    if (currentAge < 21) {
+      addChatMessage('Some account activities are restricted because users must be at least 21 years old to submit withdrawals.');
+    }
+    if (currentAge >= 21) {
+      addChatMessage('Keep investing consistently and review your portfolio regularly to give your long-term goals room to grow.');
+    }
+  }, [authState, currentPortfolioData, currentAge]);
+
+  const showHelpMessage = () => {
+    addChatMessage('Use Menu to open Personal Information, Portfolio Overview, Withdrawal Form, or Learn More About Investments. I will also update you when important activities happen.');
+  };
+
+  const handleChatSubmit = (event) => {
+    event.preventDefault();
+    const message = chatInput.trim();
+    if (!message) return;
+
+    setChatMessages((messages) => [...messages, { id: Date.now(), message, sender: 'user' }]);
+    setChatInput('');
+    const lowerMessage = message.toLowerCase();
+    if (lowerMessage.includes('help') || lowerMessage.includes('navigate')) {
+      showHelpMessage();
+    } else if (lowerMessage.includes('invest') || lowerMessage.includes('stock')) {
+      addChatMessage('Visit Learn More About Investments in the Menu to review your holdings, descriptions, and risk levels. Building investments gradually can support long-term goals.');
+    } else {
+      addChatMessage('I can help you navigate the dashboard. Select Help or ask about investments, your portfolio, or withdrawals.');
+    }
+  };
+
   // Validation for registration page 1
   const validatePage1 = () => {
     const errors = {};
     if (!regPage1.firstName.trim()) errors.firstName = 'First name is required';
     if (!regPage1.surname.trim()) errors.surname = 'Surname is required';
+    if (!regPage1.dateOfBirth) errors.dateOfBirth = 'Date of birth is required';
+    if (regPage1.dateOfBirth && calculateAge(regPage1.dateOfBirth) < 0) errors.dateOfBirth = 'Date of birth cannot be in the future';
     if (!validateSAID(regPage1.saId)) errors.saId = 'SA ID must be 13 digits';
     if (!regPage1.occupation.trim()) errors.occupation = 'Occupation is required';
     if (!regPage1.address.trim()) errors.address = 'Physical address is required';
@@ -108,14 +210,34 @@ function App() {
       setLoginError('Please enter your username and password.');
       return;
     }
+    const user = registeredUsers.find((account) => account.username === loginData.username.trim());
+    if (!user) {
+      setLoginError('User does not exist, create account');
+      return;
+    }
+    if (user.password !== loginData.password) {
+      setLoginError('Incorrect password. Please try again.');
+      return;
+    }
     setLoginError('');
-    setDashboardUser(loginData.username);
+    setUserProfile(user.profile);
+    setDashboardUser(user.username);
     setAuthState('dashboard');
+    addChatMessage(`Welcome back, ${user.username}! Keep building toward your goals by reviewing your portfolio and learning about your investments.`);
   };
 
   const handlePage1Submit = (event) => {
     event.preventDefault();
     const errors = validatePage1();
+    if (!regPage1.username.trim()) errors.username = 'Username is required';
+    if (!generatedPassword) {
+      errors.password = 'Generate or enter a password before continuing';
+    } else if (!validatePassword(generatedPassword)) {
+      errors.password = 'Password must contain at least one letter and one number';
+    }
+    if (registeredUsers.some((account) => account.username === regPage1.username.trim())) {
+      errors.username = 'Username already exists';
+    }
     if (Object.keys(errors).length > 0) {
       setRegPage1Errors(errors);
       return;
@@ -138,6 +260,7 @@ function App() {
     const newUserProfile = {
       investorName: `${regPage1.firstName} ${regPage1.surname}`,
       investorId: investorId,
+      dateOfBirth: regPage1.dateOfBirth,
       saId: regPage1.saId,
       occupation: regPage1.occupation,
       address: regPage1.address,
@@ -146,8 +269,8 @@ function App() {
       accountBalance: Number(regPage2.netWorth) * 0.6, // 60% as account balance
       availableCash: Number(regPage2.netWorth) * 0.4, // 40% as available cash
       holdings: [
-        { symbol: 'AAPL', name: 'Apple Inc. (Stock)', type: 'Stock', quantity: 50, price: 2865.06, currency: 'ZAR' },
-        { symbol: 'BND', name: 'Vanguard Bond ETF', type: 'Bond', quantity: 100, price: 1131.23, currency: 'ZAR' },
+        { symbol: 'AAPL', name: 'Growth Stocks', type: 'Stock', quantity: 50, price: 2865.06, currency: 'ZAR' },
+        { symbol: 'BND', name: 'penny stock', type: 'Bond', quantity: 100, price: 1131.23, currency: 'ZAR' },
       ],
       creditScore: Number(regPage2.creditScore),
       netWorth: Number(regPage2.netWorth),
@@ -156,7 +279,12 @@ function App() {
       investmentHorizon: regPage2.investmentHorizon,
     };
     
+    setRegisteredUsers((users) => [
+      ...users,
+      { username: regPage1.username.trim(), password: generatedPassword, profile: newUserProfile },
+    ]);
     setUserProfile(newUserProfile);
+    addChatMessage(`Welcome to Enviro365, ${regPage1.firstName}! Your profile has been created successfully. Use the Menu to explore your portfolio and investments.`);
     setSuccessMessage(`Profile successfully created, welcome to ENVIRO365`);
     setShowSuccessModal(true);
     setTimeout(() => {
@@ -171,10 +299,17 @@ function App() {
     const amount = Number(selectedAmount);
     if (!amount || amount <= 0) {
       setWithdrawalFormMessage('Please enter a valid withdrawal amount.');
+      addChatMessage('Your withdrawal could not be submitted because the amount is not valid. Please review the amount and try again.');
       return;
     }
     if (amount > currentPortfolioData.availableCash) {
       setWithdrawalFormMessage('Withdrawal exceeds your available cash balance.');
+      addChatMessage('Your withdrawal could not be submitted because it exceeds your available cash balance.');
+      return;
+    }
+    if (currentAge !== null && currentAge < 21) {
+      setWithdrawalFormMessage('Withdrawals are restricted to users aged 21 and over.');
+      addChatMessage('Withdrawal restricted: users must be at least 21 years old to submit a withdrawal request.');
       return;
     }
 
@@ -183,6 +318,7 @@ function App() {
     setWithdrawalFormMessage(
       `Withdrawal request submitted: ${formatZAR(amount)} for ${selectedDuration} months. Estimated interest: ${formatZAR(interest)}.`
     );
+    addChatMessage(`Withdrawal request received for ${formatZAR(amount)} over ${selectedDuration} months. We will keep you updated on its progress.`);
   };
 
   const downloadCsv = (filename, rows) => {
@@ -298,6 +434,38 @@ function App() {
 
           <form onSubmit={handlePage1Submit} className="login-form">
             <label>
+              Username
+              <input
+                type="text"
+                value={regPage1.username}
+                onChange={(event) => {
+                  setRegPage1({ ...regPage1, username: event.target.value });
+                  setGeneratedPassword('');
+                }}
+                placeholder="Choose a username"
+              />
+              {regPage1Errors.username && <span className="error-text">{regPage1Errors.username}</span>}
+            </label>
+
+            <label>
+              Generated Password
+              <input
+                type="text"
+                value={generatedPassword}
+                onChange={(event) => setGeneratedPassword(event.target.value)}
+                placeholder="Click Generate Password or enter your own"
+              />
+              <button
+                type="button"
+                className="secondary-btn"
+                onClick={() => setGeneratedPassword(createPassword(regPage1.username))}
+              >
+                Generate Password
+              </button>
+              {regPage1Errors.password && <span className="error-text">{regPage1Errors.password}</span>}
+            </label>
+
+            <label>
               First Name
               <input
                 type="text"
@@ -317,6 +485,17 @@ function App() {
                 placeholder="Enter surname"
               />
               {regPage1Errors.surname && <span className="error-text">{regPage1Errors.surname}</span>}
+            </label>
+
+            <label>
+              Date of Birth
+              <input
+                type="date"
+                value={regPage1.dateOfBirth}
+                onChange={(event) => setRegPage1({ ...regPage1, dateOfBirth: event.target.value })}
+                max={new Date().toISOString().split('T')[0]}
+              />
+              {regPage1Errors.dateOfBirth && <span className="error-text">{regPage1Errors.dateOfBirth}</span>}
             </label>
 
             <label>
@@ -516,6 +695,16 @@ function App() {
         <div className="header-actions">
           <span className="user-pill">Welcome, {dashboardUser || currentPortfolioData.investorName}</span>
           <button
+            type="button"
+            className="secondary-btn menu-btn"
+            aria-expanded={isMenuOpen}
+            aria-controls="dashboard-menu"
+            onClick={() => setIsMenuOpen((current) => !current)}
+          >
+            Menu
+          </button>
+          <button
+            type="button"
             className="secondary-btn" 
             onClick={() => {
               setAuthState('login');
@@ -528,6 +717,63 @@ function App() {
           </button>
         </div>
       </header>
+
+      {isMenuOpen && (
+        <aside className="dashboard-menu" id="dashboard-menu" aria-label="Dashboard menu">
+          <div className="menu-header">
+            <h3>Menu</h3>
+            <button type="button" className="menu-close" aria-label="Close menu" onClick={() => setIsMenuOpen(false)}>
+              &times;
+            </button>
+          </div>
+          <nav className="menu-nav">
+            <button
+              type="button"
+              className={dashboardView === 'personal' ? 'active' : ''}
+              onClick={() => {
+                setDashboardView('personal');
+                setIsMenuOpen(false);
+                addChatMessage('Personal Information is open. Review your profile and financial details here.');
+              }}
+            >
+              Personal Information
+            </button>
+            <button
+              type="button"
+              className={dashboardView === 'portfolio' ? 'active' : ''}
+              onClick={() => {
+                setDashboardView('portfolio');
+                setIsMenuOpen(false);
+                addChatMessage('Portfolio Overview is open. Review your holdings, quantities, and values here.');
+              }}
+            >
+              Portfolio Overview
+            </button>
+            <button
+              type="button"
+              className={dashboardView === 'withdrawal' ? 'active' : ''}
+              onClick={() => {
+                setDashboardView('withdrawal');
+                setIsMenuOpen(false);
+                addChatMessage('Withdrawal Form is open. Enter an amount, choose a duration, and submit your request.');
+              }}
+            >
+              Withdrawal Form
+            </button>
+            <button
+              type="button"
+              className={dashboardView === 'learn' ? 'active' : ''}
+              onClick={() => {
+                setDashboardView('learn');
+                setIsMenuOpen(false);
+                addChatMessage('Investment learning is open. Review the types and risk levels of your current holdings.');
+              }}
+            >
+              Learn More About Investments
+            </button>
+          </nav>
+        </aside>
+      )}
 
       <section className="summary-grid">
         <div className="metric-card accent">
@@ -548,29 +794,7 @@ function App() {
         </div>
       </section>
 
-      <section className="quick-actions">
-        <button type="button" className="action-card green-card">
-          <span className="icon">📊</span>
-          <span>Portfolio</span>
-        </button>
-
-        <button type="button" className="action-card green-card" onClick={() => document.getElementById('withdrawal-form')?.scrollIntoView({ behavior: 'smooth' })}>
-          <span className="icon">💸</span>
-          <span>Withdrawal</span>
-        </button>
-
-        <button type="button" className="action-card green-card" onClick={() => setShowHistory((current) => !current)}>
-          <span className="icon">🧾</span>
-          <span>Withdrawal History</span>
-        </button>
-
-        <button type="button" className="action-card green-card" onClick={exportHistoryCsv}>
-          <span className="icon">📥</span>
-          <span>Download Withdrawal History</span>
-        </button>
-      </section>
-
-      <section className="content-grid">
+      {dashboardView === 'portfolio' && <section className="content-grid portfolio-view">
         <div className="panel">
           <div className="panel-header">
             <h3>Portfolio Overview</h3>
@@ -591,7 +815,6 @@ function App() {
           <table>
             <thead>
               <tr>
-                <th>Symbol</th>
                 <th>Asset</th>
                 <th>Type</th>
                 <th>Qty</th>
@@ -602,7 +825,6 @@ function App() {
             <tbody>
               {currentPortfolioData.holdings.map((item) => (
                 <tr key={item.symbol}>
-                  <td>{item.symbol}</td>
                   <td>{item.name}</td>
                   <td><span className={`asset-type ${item.type.toLowerCase()}`}>{item.type}</span></td>
                   <td>{item.quantity}</td>
@@ -613,7 +835,9 @@ function App() {
             </tbody>
           </table>
         </div>
+      </section>}
 
+      {dashboardView === 'withdrawal' && <section className="content-grid withdrawal-view">
         <div className="panel" id="withdrawal-form">
           <div className="panel-header">
             <h3>Withdrawal Form</h3>
@@ -648,9 +872,41 @@ function App() {
 
           {withdrawalFormMessage && <p className="message-box">{withdrawalFormMessage}</p>}
         </div>
-      </section>
+      </section>}
 
-      {userProfile && (
+      {dashboardView === 'learn' && (
+        <section className="panel investment-view">
+          <div className="panel-header">
+            <div>
+              <h3>Learn More About Investments</h3>
+              <p className="panel-subtitle">Understand the investments held in this portfolio.</p>
+            </div>
+            <span className="tag">{currentPortfolioData.holdings.length} holdings</span>
+          </div>
+
+          <div className="investment-grid">
+            {currentPortfolioData.holdings.map((item) => {
+              const details = investmentDetails[item.symbol];
+
+              return (
+                <article className="investment-card" key={item.symbol}>
+                  <div className="investment-card-header">
+                    <div>
+                      <span className="investment-symbol">{item.symbol}</span>
+                      <h4>{details?.title || item.name}</h4>
+                    </div>
+                    <span className={`asset-type ${item.type.toLowerCase()}`}>{item.type}</span>
+                  </div>
+                  <p>{details?.description || 'A diversified investment held in this portfolio.'}</p>
+                  <strong>{details?.risk || 'Risk varies'}</strong>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {dashboardView === 'personal' && (
         <section className="profile-section">
           <div className="profile-grid">
             <div className="profile-panel">
@@ -660,27 +916,35 @@ function App() {
               <div className="info-grid">
                 <div className="info-item">
                   <label>Full Name</label>
-                  <strong>{userProfile.investorName}</strong>
+                  <strong>{currentPortfolioData.investorName}</strong>
                 </div>
                 <div className="info-item">
                   <label>SA ID</label>
-                  <strong>{userProfile.saId}</strong>
+                  <strong>{currentPortfolioData.saId || 'Not provided'}</strong>
+                </div>
+                <div className="info-item">
+                  <label>Date of Birth</label>
+                  <strong>{currentPortfolioData.dateOfBirth || 'Not provided'}</strong>
+                </div>
+                <div className="info-item">
+                  <label>Age</label>
+                  <strong>{currentAge === null ? 'Not provided' : `${currentAge} years`}</strong>
                 </div>
                 <div className="info-item">
                   <label>Occupation</label>
-                  <strong>{userProfile.occupation}</strong>
+                  <strong>{currentPortfolioData.occupation || 'Not provided'}</strong>
                 </div>
                 <div className="info-item">
                   <label>Email</label>
-                  <strong>{userProfile.email}</strong>
+                  <strong>{currentPortfolioData.email || 'Not provided'}</strong>
                 </div>
                 <div className="info-item">
                   <label>Phone</label>
-                  <strong>{userProfile.cellPhone}</strong>
+                  <strong>{currentPortfolioData.cellPhone || 'Not provided'}</strong>
                 </div>
                 <div className="info-item">
                   <label>Address</label>
-                  <strong>{userProfile.address}</strong>
+                  <strong>{currentPortfolioData.address || 'Not provided'}</strong>
                 </div>
               </div>
             </div>
@@ -692,19 +956,19 @@ function App() {
               <div className="info-grid">
                 <div className="info-item">
                   <label>Financial Goals</label>
-                  <strong>{userProfile.financialGoals}</strong>
+                  <strong>{currentPortfolioData.financialGoals || 'Not provided'}</strong>
                 </div>
                 <div className="info-item">
                   <label>Risk Tolerance</label>
-                  <strong className="capitalize">{userProfile.riskTolerance}</strong>
+                  <strong className="capitalize">{currentPortfolioData.riskTolerance || 'Not provided'}</strong>
                 </div>
                 <div className="info-item">
                   <label>Investment Horizon</label>
-                  <strong>{userProfile.investmentHorizon} years</strong>
+                  <strong>{currentPortfolioData.investmentHorizon ? `${currentPortfolioData.investmentHorizon} years` : 'Not provided'}</strong>
                 </div>
                 <div className="info-item">
                   <label>Credit Score</label>
-                  <strong>{userProfile.creditScore}</strong>
+                  <strong>{currentPortfolioData.creditScore || 'Not provided'}</strong>
                 </div>
               </div>
             </div>
@@ -712,7 +976,7 @@ function App() {
         </section>
       )}
 
-      {showHistory && (
+      {dashboardView === 'withdrawal' && showHistory && (
         <section className="panel history-panel">
           <div className="panel-header history-header">
             <h3>Withdrawal History</h3>
@@ -747,6 +1011,50 @@ function App() {
           </table>
         </section>
       )}
+
+      <section className={`chatbox ${isChatOpen ? 'chatbox-open' : ''}`} aria-label="365 assistant">
+        {isChatOpen && (
+          <div className="chatbox-panel">
+            <div className="chatbox-header">
+              <div>
+                <span className="eyebrow">365 ☎️</span>
+                <h3>How can I help?</h3>
+              </div>
+              <button type="button" className="menu-close" aria-label="Close chat" onClick={() => setIsChatOpen(false)}>
+                &times;
+              </button>
+            </div>
+
+            <div className="chatbox-messages" aria-live="polite">
+              {chatMessages.length === 0 && (
+                <p className="chat-message assistant-message">Welcome! I can help you navigate the dashboard and learn about investing.</p>
+              )}
+              {chatMessages.map((item) => (
+                <p className={`chat-message ${item.sender}-message`} key={item.id}>{item.message}</p>
+              ))}
+            </div>
+
+            <div className="chatbox-actions">
+              <button type="button" className="chat-help-btn" onClick={showHelpMessage}>Help</button>
+              <button type="button" className="chat-help-btn" onClick={() => addChatMessage('You stand a chance to win when you take part in our investment campaigns. Review your portfolio regularly and consider investing consistently toward your goals.')}>Investment tip</button>
+            </div>
+
+            <form className="chatbox-form" onSubmit={handleChatSubmit}>
+              <input
+                type="text"
+                value={chatInput}
+                onChange={(event) => setChatInput(event.target.value)}
+                placeholder="Ask for help"
+                aria-label="Message the Enviro365 assistant"
+              />
+              <button type="submit" className="primary-btn">Send</button>
+            </form>
+          </div>
+        )}
+        <button type="button" className="chatbox-toggle" onClick={() => setIsChatOpen((current) => !current)}>
+          {isChatOpen ? 'Close 365' : '365 ☎️'}
+        </button>
+      </section>
     </main>
   );
 }
