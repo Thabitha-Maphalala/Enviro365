@@ -1,160 +1,346 @@
-# Enviro365 Backend - Spring Boot Application
+<div align="center">
+  <h1>🌱 Enviro365</h1>
+  <p>
+    <strong>Smart Investor Portfolio & Withdrawal Platform</strong>
+  </p>
+  <p>
+    <img src="https://img.shields.io/badge/Java-17-orange?style=for-the-badge&logo=java" alt="Java 17" />
+    <img src="https://img.shields.io/badge/Spring%20Boot-3.3.4-6DB33F?style=for-the-badge&logo=springboot" alt="Spring Boot" />
+    <img src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react" alt="React" />
+    <img src="https://img.shields.io/badge/Vite-5-646CFF?style=for-the-badge&logo=vite" alt="Vite" />
+    <img src="https://img.shields.io/badge/Node.js-LTS-339933?style=for-the-badge&logo=node.js" alt="Node.js" />
+    <img src="https://img.shields.io/badge/H2-Database-FF7F50?style=for-the-badge&logo=h2" alt="H2" />
+  </p>
+</div>
 
-## Overview
-Enviro365 is a comprehensive investment portfolio management system built with Spring Boot 3.3.4. The backend provides REST APIs for managing investor portfolios, processing withdrawals, and exporting statements with advanced business rule validation.
+<div align="center">
+  <p>
+    <span style="color:#2e8b57; font-weight:bold;">🚀 Invest smarter</span>
+    <span style="color:#1f5f3d; font-weight:bold;"> • </span>
+    <span style="color:#2e8b57; font-weight:bold;">📊 Track your portfolio</span>
+    <span style="color:#1f5f3d; font-weight:bold;"> • </span>
+    <span style="color:#2e8b57; font-weight:bold;">💸 Manage withdrawals securely</span>
+  </p>
+</div>
 
-## Technology Stack
-- **Framework**: Spring Boot 3.3.4
-- **Language**: Java 17
-- **Database**: H2 (In-Memory)
-- **Build Tool**: Maven
-- **REST Architecture**: RESTful API design
-- **CSV Export**: Apache Commons CSV
+## ✨ Overview
 
-## Quick Start
+Enviro365 is a full-stack investor platform designed to help users:
+
+- view their portfolio and holdings
+- understand their balance and account position
+- create a username and generated password during registration
+- create withdrawal requests
+- receive age-based withdrawal restrictions and retirement reminders
+- receive validation feedback based on business rules
+- export financial statements in CSV format
+- get guided financial support from the `365` assistant chatbox
+
+This system combines a modern React frontend with a Spring Boot backend and an in-memory H2 database, making it practical for demos, testing, and further product development.
+
+---
+
+## 🧭 How the system works
+
+### 1. Login and registration
+Users start on the login screen. From there they can:
+
+- log in with an existing account
+- create a new investor profile
+- complete a multi-step registration form
+
+During registration, the user enters personal and financial information such as:
+
+- username and generated password, which can be edited before submission
+- first name and surname
+- date of birth, used to calculate age
+- South African ID number
+- email and phone number
+- address and occupation
+- financial goals and risk preferences
+- credit score and net worth
+
+Once the form is completed, the dashboard loads with the user's profile and portfolio details.
+
+The password must contain at least one letter and one number. User credentials are required for
+future logins during the current application session. An unknown username displays
+`User does not exist, create account`.
+
+### 2. Portfolio dashboard
+After login or registration, the dashboard provides:
+
+- summary metrics for portfolio value, cash, net worth, and credit score
+- a `Menu` button for `Personal Information`, `Portfolio Overview`, `Withdrawal Form`, and
+  `Learn More About Investments`
+- personal information including date of birth and calculated age
+- portfolio holdings and asset values
+- investment descriptions and risk guidance
+- withdrawal history and CSV export options
+
+The dashboard is designed to reflect the actual information entered by the user, not placeholder data.
+
+### 3. Withdrawal request flow
+From the dashboard the user can submit a withdrawal request by entering:
+
+- amount to withdraw
+- reason for withdrawal
+- duration period
+
+The backend validates the request before approving it. If the request fails, the system explains why.
+
+Frontend age rules also prevent users under 21 from submitting withdrawals. Users aged 60 to 64
+receive a chat reminder that retirement at 65 is approaching.
+
+### 4. Business rules
+The withdrawal process checks the following:
+
+- ✅ age rules for retirement withdrawals
+- ✅ available cash must be enough for the requested amount
+- ✅ amount cannot exceed 90% of the balance
+- ✅ user must be employed
+- ✅ credit score must be at least 600
+
+If validation fails, the user sees a clear rejection message from the system and from `365`.
+
+### 5. Export statements
+Users can export their withdrawal history or statements as CSV files for reporting or record keeping.
+
+### 6. `365` assistant chatbox
+The `365 ☎️` chatbox sends welcome messages, reports withdrawal activity, confirms navigation,
+provides Help instructions, sends birthday and retirement reminders, and offers investment tips.
+
+---
+
+## 🖱️ Which buttons to use
+
+Here is the main flow a user should follow:
+
+### On the login screen
+- Click `Create Account` to register a new investor
+- Or enter your username and password and click `Login`
+
+### During registration
+- Enter a username and date of birth
+- Click `Generate Password`, or edit the generated password. It must contain letters and numbers.
+- Click `Next Page` to move to financial information
+- Click `Complete Registration` to finish the account setup
+- After completion, a welcome message appears in `365`
+
+### On the dashboard
+- Click `Menu` and choose the section you want to view
+- Use `Portfolio Overview` to inspect holdings and values
+- Use `Withdrawal Form` to submit an eligible request
+- Open `365 ☎️` for Help, investment tips, and activity messages
+
+### For statements
+- Click the export button in the dashboard or withdrawal section
+- Save the CSV file to your system
+
+### For assistant support
+- Open the `365 ☎️` chatbox
+- Click `Help` for navigation instructions
+- Ask about investments, portfolios, or withdrawals
+- Read automatic guidance after profile, login, navigation, and withdrawal actions
+
+---
+
+## 🚀 Quick start
+
+### Prerequisites
+
+Before running this project, install:
+
+- **Java JDK 17** — https://adoptium.net/
+- **Maven 3.9+** — https://maven.apache.org/download.cgi
+- **Node.js 18+ (LTS)** — https://nodejs.org/ (includes npm)
+- **Make** (macOS/Linux only — comes built-in; Windows users, see below)
+
+Verify installs:
+```bash
+java -version
+mvn -version
+node -version
+npm -version
+```
+
+### Run the project (macOS/Linux)
 
 ```bash
+# install dependencies
+make install
+
+# run the complete system and open the website
+make play
+```
+
+`make play` starts the Spring Boot backend, Node API, and Vite frontend, then opens
+`http://localhost:5173` in the default browser. Press `Ctrl+C` in the terminal to stop all
+services. If the browser cannot be opened automatically, visit the URL manually.
+
+### Run the project (Windows)
+
+Windows does not ship with `make` by default, so use the npm launcher instead — no extra install needed beyond Java, Maven, and Node.js from Prerequisites above:
+
+```powershell
+npm.cmd run install:all
+npm.cmd run play
+```
+
+`npm.cmd run play` runs the PowerShell launcher in `scripts/play.ps1`, opens the website, and
+starts the backend, API, and frontend in separate service windows. **Press Enter in the launcher
+window to stop all services.**
+
+If you'd rather use `make` on Windows, you can install it manually:
+```powershell
+winget install GnuWin32.Make
+```
+Then restart your terminal and run `make install` / `make play` as on macOS/Linux. Note that some
+job-control syntax in the Makefile may behave differently on native Windows shells — the npm
+launcher above is the more reliable path for Windows.
+
+### Run services individually (no browser auto-open)
+
+**macOS/Linux:**
+```bash
+make run-all
+```
+
+**Windows:** run each service by hand in its own terminal window (open three separate
+PowerShell windows so each stays running):
+
+**Window 1 — Frontend**
+```powershell
+cd packages\frontend
+npm.cmd run dev
+```
+
+**Window 2 — API**
+```powershell
+cd packages\api
+npm.cmd run dev
+```
+
+**Window 3 — Backend**
+```powershell
+cd packages\backend
 mvn spring-boot:run
 ```
 
-Backend runs on `http://localhost:8080`
+Running each service manually like this is also the best way to diagnose a startup failure —
+if `make play` / `npm.cmd run play` opens the browser but the site won't load, one of the three
+services likely crashed before finishing startup. Run them individually as above and read the
+full output in each window to find the error.
 
-## Features
+---
 
-### 1. Portfolio Management
-- Retrieve detailed investor portfolio information
-- View portfolio holdings (stocks and bonds)
-- Track account balance and available cash
-- Real-time portfolio value calculations
+## 🛠️ Troubleshooting
 
-### 2. Withdrawal Processing
-- Process withdrawal requests with comprehensive validation
-- Calculate interest on withdrawals (7.4% annual rate)
-- Track withdrawal history with detailed metrics
-- Balance calculations and statements
+**`make` / `mvn` / `java` / `npm` not recognized**
+These tools must be installed and available on your system PATH before running the project. See
+Prerequisites above. After installing anything, fully close and reopen your terminal — PATH
+changes don't apply to already-open windows.
 
-### 3. Business Rules Validation
-1. **Age Requirement**: Retirement withdrawals only allowed if age > 65
-2. **Balance Limits**: Withdrawal amount cannot exceed available cash balance
-3. **Withdrawal Ceiling**: Withdrawal amount cannot exceed 90% of available balance
-4. **Employment Status**: Only employed individuals can make withdrawals
-5. **Credit Score**: Minimum credit score of 600 required
+**Ports already in use (8080, 5173, 4000)**
+Something else on your machine is using one of the ports the backend (8080), frontend (5173), or
+API (4000) needs. Stop the conflicting process, or change the port in the relevant service's
+config.
 
-### 4. Chatbot Integration ("Mr Penny")
-- AI-powered financial assistant responses
-- Profile creation confirmations
-- Withdrawal approval/rejection messages with reasons
-- Real-time user feedback
+**Windows: `make play` fails with a path or job-control error**
+Use the npm launcher (`npm.cmd run play`) instead — see the Windows section above.
 
-### 5. CSV Export Capabilities
-- Export withdrawal history with detailed records
-- Portfolio statements export
-- Proper CSV formatting with headers
-- Date and amount filtering
+**Browser opens but shows "This site can't be reached"**
+The launcher opened the browser before all services finished starting, or one service crashed
+on startup. Its window may close automatically before you can read the error. Run each service
+individually instead — see "Run services individually" above — which keeps each terminal open
+so you can read the full startup output and find what failed.
 
-### 6. H2 Database
-- In-memory database for development/testing
-- Automatic schema generation with JPA
-- H2 Console at `http://localhost:8080/h2-console`
+---
 
-## REST API Endpoints
+## 🗄️ H2 Console
 
-### Portfolio Operations
-```
-GET /api/portfolio/{investorId}
-- Retrieve investor portfolio details
-```
+While the backend is running, you can inspect the in-memory database directly:
 
-### Withdrawal Operations
-```
-POST /api/withdrawals
-- Process withdrawal request
-- Body: { investorId, amount, reason, durationMonths }
-
-GET /api/withdrawals/{investorId}
-- Get withdrawal history
-
-GET /api/export/withdrawal-history/{investorId}
-- Export as CSV file
-```
-
-### Chatbot Operations
-```
-POST /api/chatbot/profile-created?investorName=John
-- Get Mr Penny's profile creation message
-
-GET /api/chatbot/message?message=hello
-- Get chatbot response
-```
-
-### Health Check
-```
-GET /api/health
-- Verify backend is running
-```
-
-## Database Access
-
-**H2 Console:**
-- URL: `http://localhost:8080/h2-console`
+- URL: http://localhost:8080/h2-console
 - JDBC URL: `jdbc:h2:mem:enviro365db`
-- Username: `sa`
-- Password: (empty)
+- User: `sa`
+- Password: *(leave empty)*
 
-## Running the Complete System
+---
 
-```bash
-# All services
-make run-all
+## 🧱 Project structure
 
-# Backend + Frontend only
-make run-dev
-
-# Backend only
-make run-backend
+```text
+Enviro365/
+├── README.md
+├── SETUP.md          # additional setup notes and environment details
+├── reference.md       # API endpoint reference and business rule docs
+├── Makefile
+├── package.json
+├── packages/
+│   ├── backend/
+│   │   ├── pom.xml
+│   │   ├── README.md
+│   │   └── src/
+│   ├── frontend/
+│   │   ├── package.json
+│   │   ├── vite.config.js
+│   │   └── src/
+│   └── api/
+│       ├── package.json
+│       └── src/
+└── ...
 ```
 
-## Project Structure
-```
-src/main/java/com/enviro365/backend/
-├── controller/       # REST Controllers
-├── service/          # Business Logic
-├── model/            # JPA Entities & DTOs
-├── repository/       # Data Access
-└── BackendApplication.java
+See [`SETUP.md`](./SETUP.md) for deeper environment setup notes and [`reference.md`](./reference.md) for the full API endpoint reference.
 
-src/main/resources/
-└── application.properties
-```
+---
 
-## Building for Production
+## 🔧 Main technologies used
 
-```bash
-mvn clean package
-java -jar target/backend-0.0.1-SNAPSHOT.jar
-```
+- Java 17 + Spring Boot 3.3.4
+- React 18 + Vite
+- Node.js + Express (API layer)
+- H2 in-memory database
+- Maven for backend build
+- CSV export for financial reporting
+- REST APIs for portfolio and withdrawal communication
 
-## Key Classes
+---
 
-- **Investor**: Investor profile entity
-- **Withdrawal**: Withdrawal transaction entity
-- **InvestorService**: Portfolio management logic
-- **WithdrawalService**: Withdrawal processing with validation
-- **ChatbotService**: "Mr Penny" chatbot responses
-- **PortfolioController**: REST endpoints
+## 📌 What this system helps with
 
-## Troubleshooting
+- manage investor portfolios
+- validate withdrawal requests before approval
+- protect users from invalid financial actions
+- improve decision-making with guided business rules
+- give clear financial reporting and export options
 
-**Port 8080 in use:**
-```bash
-# Change in application.properties
-server.port=8081
-```
+---
 
-**Build errors:**
-```bash
-mvn clean install -DskipTests
-```
+## 💡 Best user experience flow
 
-For more details, see the full README.md in this directory.
+1. Register as an investor
+2. Review your profile and portfolio dashboard
+3. Submit a withdrawal request
+4. Read the validation result or approval message
+5. Download the CSV report if needed
+6. Use the `365 ☎️` assistant for support
 
+---
+
+## 📣 Project purpose
+
+Enviro365 was built to combine financial visibility, portfolio tracking, and withdrawal governance in a simple and user-friendly experience. It is suitable for onboarding users, testing investment workflows, and demonstrating how a modern fintech system can combine core business logic with an accessible interface.
+
+---
+
+## 📄 License
+
+*(Add your license here — e.g. MIT, Proprietary, etc.)*
+
+---
+
+<div align="center">
+  <h2>✅ Built for smarter investing</h2>
+  <p><strong>Enviro365</strong> helps users manage portfolios with confidence, clarity, and control.</p>
+</div>

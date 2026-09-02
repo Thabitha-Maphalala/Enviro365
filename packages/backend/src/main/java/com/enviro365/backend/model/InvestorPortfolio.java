@@ -54,7 +54,7 @@ public class InvestorPortfolio {
         if (holdings == null) {
             return cashBalance;
         }
-        return cashBalance + holdings.stream().mapToDouble(PortfolioItem::getMarketValue).sum();
+        return cashBalance + holdings.stream().mapToDouble(item -> item.getTotalValue()).sum();
     }
 
     public double getAvailableForWithdrawal() {

@@ -33,6 +33,9 @@ public class Investor {
     private String phoneNumber;
 
     @Column(nullable = false)
+    private String address;
+
+    @Column(nullable = false)
     private LocalDate dateOfBirth;
 
     @Column(nullable = false)
@@ -61,7 +64,7 @@ public class Investor {
     }
 
     public Investor(String investorId, String firstName, String lastName, String saId, String occupation,
-                    String email, String phoneNumber, LocalDate dateOfBirth, Integer creditScore,
+                    String email, String phoneNumber, String address, LocalDate dateOfBirth, Integer creditScore,
                     Double netWorth, Double accountBalance, Double availableCash, Boolean isEmployed) {
         this.investorId = investorId;
         this.firstName = firstName;
@@ -70,6 +73,7 @@ public class Investor {
         this.occupation = occupation;
         this.email = email;
         this.phoneNumber = phoneNumber;
+        this.address = address;
         this.dateOfBirth = dateOfBirth;
         this.creditScore = creditScore;
         this.netWorth = netWorth;
@@ -141,6 +145,14 @@ public class Investor {
 
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
     }
 
     public LocalDate getDateOfBirth() {

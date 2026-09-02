@@ -48,14 +48,3 @@ public class WithdrawalRequest {
         this.durationMonths = durationMonths;
     }
 }
-
-    }
-
-    public String getReason() {
-        return reason;
-    }
-
-    public void setReason(String reason) {
-        this.reason = reason;
-    }
-}

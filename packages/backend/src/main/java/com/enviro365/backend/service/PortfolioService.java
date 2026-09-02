@@ -15,11 +15,11 @@ public class PortfolioService {
                 "Alicia Thompson",
                 25000.00,
                 List.of(
-                        new PortfolioItem("AAPL", "Apple Inc.", "Technology", 120, 182.45),
-                        new PortfolioItem("MSFT", "Microsoft", "Technology", 85, 408.21),
-                        new PortfolioItem("V", "Visa Inc.", "Financial Services", 160, 276.90),
-                        new PortfolioItem("BND", "Vanguard Bond ETF", "Fixed Income", 220, 72.18),
-                        new PortfolioItem("USO", "US Oil Fund", "Energy", 75, 68.35)
+                        new PortfolioItem("AAPL", "Apple Inc.", "Technology", 120.0, 182.45),
+                        new PortfolioItem("MSFT", "Microsoft", "Technology", 85.0, 408.21),
+                        new PortfolioItem("V", "Visa Inc.", "Financial Services", 160.0, 276.90),
+                        new PortfolioItem("BND", "Vanguard Bond ETF", "Fixed Income", 220.0, 72.18),
+                        new PortfolioItem("USO", "US Oil Fund", "Energy", 75.0, 68.35)
                 )
         );
     }

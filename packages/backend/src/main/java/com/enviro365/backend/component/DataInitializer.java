@@ -56,7 +56,7 @@ public class DataInitializer {
 
         // Add portfolio items for Investor 1
         List<PortfolioItem> portfolio1 = new ArrayList<>();
-        
+
         PortfolioItem stock1 = new PortfolioItem();
         stock1.setSymbol("AAPL");
         stock1.setName("Apple Inc. (Stock)");
@@ -84,8 +84,8 @@ public class DataInitializer {
         bond1.setInvestor(investor1);
         portfolio1.add(bond1);
 
-        investor1.setPortfolioItems(portfolio1);
-        
+        investor1.setHoldings(portfolio1);
+
         Investor savedInvestor1 = investorRepository.save(investor1);
 
         // Add sample withdrawals for Investor 1
@@ -133,7 +133,7 @@ public class DataInitializer {
         investor2.setAvailableCash(600000.00);
 
         List<PortfolioItem> portfolio2 = new ArrayList<>();
-        
+
         PortfolioItem stock3 = new PortfolioItem();
         stock3.setSymbol("TSLA");
         stock3.setName("Tesla Inc. (Stock)");
@@ -152,8 +152,8 @@ public class DataInitializer {
         bond2.setInvestor(investor2);
         portfolio2.add(bond2);
 
-        investor2.setPortfolioItems(portfolio2);
-        
+        investor2.setHoldings(portfolio2);
+
         Investor savedInvestor2 = investorRepository.save(investor2);
 
         // Add sample withdrawal for Investor 2
@@ -188,7 +188,7 @@ public class DataInitializer {
         investor3.setAvailableCash(2000000.00);
 
         List<PortfolioItem> portfolio3 = new ArrayList<>();
-        
+
         PortfolioItem stock4 = new PortfolioItem();
         stock4.setSymbol("BRK");
         stock4.setName("Berkshire Hathaway (Stock)");
@@ -216,8 +216,8 @@ public class DataInitializer {
         bond3.setInvestor(investor3);
         portfolio3.add(bond3);
 
-        investor3.setPortfolioItems(portfolio3);
-        
+        investor3.setHoldings(portfolio3);
+
         Investor savedInvestor3 = investorRepository.save(investor3);
 
         // Add withdrawals for Investor 3
@@ -252,7 +252,7 @@ public class DataInitializer {
         investor4.setAvailableCash(200000.00);
 
         List<PortfolioItem> portfolio4 = new ArrayList<>();
-        
+
         PortfolioItem etf1 = new PortfolioItem();
         etf1.setSymbol("VTI");
         etf1.setName("Vanguard Total Stock Market ETF");
@@ -262,7 +262,7 @@ public class DataInitializer {
         etf1.setInvestor(investor4);
         portfolio4.add(etf1);
 
-        investor4.setPortfolioItems(portfolio4);
+        investor4.setHoldings(portfolio4);
         investorRepository.save(investor4);
 
         // Investor 5: Robert Miller - Senior citizen, Age > 65 for retirement testing
@@ -283,7 +283,7 @@ public class DataInitializer {
         investor5.setAvailableCash(1000000.00);
 
         List<PortfolioItem> portfolio5 = new ArrayList<>();
-        
+
         PortfolioItem divStock = new PortfolioItem();
         divStock.setSymbol("DIVIDEND-ETFS");
         divStock.setName("High Dividend ETF Portfolio");
@@ -302,7 +302,7 @@ public class DataInitializer {
         safeBond.setInvestor(investor5);
         portfolio5.add(safeBond);
 
-        investor5.setPortfolioItems(portfolio5);
+        investor5.setHoldings(portfolio5);
         investorRepository.save(investor5);
 
         System.out.println("✓ Sample data initialized successfully!");
