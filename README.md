@@ -218,7 +218,7 @@ npm.cmd run dev
 cd packages\frontend
 npm.cmd run dev
 ```
-Wait for Vite to print `Local: http://localhost:5173/`, then open that URL in your browser.
+Wait for Vite to print `Local: http://localhost:3000/`, then open that URL in your browser.
 
 To stop everything, close each window or press `Ctrl+C` in each one.
 
@@ -357,11 +357,6 @@ See [`SETUP.md`](./SETUP.md) for deeper environment setup notes and [`reference.
 
 Enviro365 was built to combine financial visibility, portfolio tracking, and withdrawal governance in a simple and user-friendly experience. It is suitable for onboarding users, testing investment workflows, and demonstrating how a modern fintech system can combine core business logic with an accessible interface.
 
----
-
-## 📄 License
-
-*(Add your license here — e.g. MIT, Proprietary, etc.)*
 
 ---
 
