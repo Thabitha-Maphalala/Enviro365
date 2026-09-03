@@ -14,6 +14,12 @@ public class Investor {
     @Column(unique = true, nullable = false)
     private String investorId;
 
+    @Column(unique = true, nullable = false)
+    private String username;
+
+    @Column(nullable = false)
+    private String password;
+
     @Column(nullable = false)
     private String firstName;
 
@@ -52,6 +58,13 @@ public class Investor {
 
     @Column(nullable = false)
     private Boolean isEmployed;
+
+    @Column(length = 1000)
+    private String financialGoals;
+
+    private String riskTolerance;
+
+    private Integer investmentHorizon;
 
     @OneToMany(mappedBy = "investor", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Withdrawal> withdrawals;
@@ -97,6 +110,22 @@ public class Investor {
 
     public void setInvestorId(String investorId) {
         this.investorId = investorId;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     public String getFirstName() {
@@ -201,6 +230,30 @@ public class Investor {
 
     public void setIsEmployed(Boolean isEmployed) {
         this.isEmployed = isEmployed;
+    }
+
+    public String getFinancialGoals() {
+        return financialGoals;
+    }
+
+    public void setFinancialGoals(String financialGoals) {
+        this.financialGoals = financialGoals;
+    }
+
+    public String getRiskTolerance() {
+        return riskTolerance;
+    }
+
+    public void setRiskTolerance(String riskTolerance) {
+        this.riskTolerance = riskTolerance;
+    }
+
+    public Integer getInvestmentHorizon() {
+        return investmentHorizon;
+    }
+
+    public void setInvestmentHorizon(Integer investmentHorizon) {
+        this.investmentHorizon = investmentHorizon;
     }
 
     public List<Withdrawal> getWithdrawals() {

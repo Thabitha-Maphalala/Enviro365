@@ -40,6 +40,8 @@ public class DataInitializer {
         // Investor 1: John Doe - Employed, Good credit, Active
         Investor investor1 = new Investor();
         investor1.setInvestorId("INV-ABC123DEF");
+        investor1.setUsername("johndoe");
+        investor1.setPassword("password1");
         investor1.setFirstName("John");
         investor1.setLastName("Doe");
         investor1.setSaId("8901234567890");
@@ -53,6 +55,9 @@ public class DataInitializer {
         investor1.setNetWorth(2000000.00);
         investor1.setAccountBalance(1200000.00);
         investor1.setAvailableCash(800000.00);
+        investor1.setFinancialGoals("Grow long-term wealth and retire comfortably");
+        investor1.setRiskTolerance("moderate");
+        investor1.setInvestmentHorizon(10);
 
         // Add portfolio items for Investor 1
         List<PortfolioItem> portfolio1 = new ArrayList<>();
@@ -118,6 +123,8 @@ public class DataInitializer {
         // Investor 2: Sarah Johnson - Self-employed, Lower credit score
         Investor investor2 = new Investor();
         investor2.setInvestorId("INV-DEF456GHI");
+        investor2.setUsername("sarahj");
+        investor2.setPassword("password1");
         investor2.setFirstName("Sarah");
         investor2.setLastName("Johnson");
         investor2.setSaId("9012345678901");
@@ -131,6 +138,9 @@ public class DataInitializer {
         investor2.setNetWorth(1500000.00);
         investor2.setAccountBalance(900000.00);
         investor2.setAvailableCash(600000.00);
+        investor2.setFinancialGoals("Expand my business and diversify investments");
+        investor2.setRiskTolerance("aggressive");
+        investor2.setInvestmentHorizon(5);
 
         List<PortfolioItem> portfolio2 = new ArrayList<>();
 
@@ -173,6 +183,8 @@ public class DataInitializer {
         // Investor 3: Michael Thompson - High net worth, Excellent credit
         Investor investor3 = new Investor();
         investor3.setInvestorId("INV-GHI789JKL");
+        investor3.setUsername("michaelt");
+        investor3.setPassword("password1");
         investor3.setFirstName("Michael");
         investor3.setLastName("Thompson");
         investor3.setSaId("7812345678901");
@@ -186,6 +198,9 @@ public class DataInitializer {
         investor3.setNetWorth(5000000.00);
         investor3.setAccountBalance(3000000.00);
         investor3.setAvailableCash(2000000.00);
+        investor3.setFinancialGoals("Preserve capital and generate passive income");
+        investor3.setRiskTolerance("conservative");
+        investor3.setInvestmentHorizon(10);
 
         List<PortfolioItem> portfolio3 = new ArrayList<>();
 
@@ -237,6 +252,8 @@ public class DataInitializer {
         // Investor 4: Lisa Anderson - Unemployed, Will fail validation
         Investor investor4 = new Investor();
         investor4.setInvestorId("INV-JKL012MNO");
+        investor4.setUsername("lisaa");
+        investor4.setPassword("password1");
         investor4.setFirstName("Lisa");
         investor4.setLastName("Anderson");
         investor4.setSaId("5634567890123");
@@ -250,6 +267,9 @@ public class DataInitializer {
         investor4.setNetWorth(500000.00);
         investor4.setAccountBalance(300000.00);
         investor4.setAvailableCash(200000.00);
+        investor4.setFinancialGoals("Start building an investment portfolio");
+        investor4.setRiskTolerance("moderate");
+        investor4.setInvestmentHorizon(3);
 
         List<PortfolioItem> portfolio4 = new ArrayList<>();
 
@@ -268,6 +288,8 @@ public class DataInitializer {
         // Investor 5: Robert Miller - Senior citizen, Age > 65 for retirement testing
         Investor investor5 = new Investor();
         investor5.setInvestorId("INV-MNO345PQR");
+        investor5.setUsername("robertm");
+        investor5.setPassword("password1");
         investor5.setFirstName("Robert");
         investor5.setLastName("Miller");
         investor5.setSaId("4567890123456");
@@ -281,6 +303,9 @@ public class DataInitializer {
         investor5.setNetWorth(2500000.00);
         investor5.setAccountBalance(1500000.00);
         investor5.setAvailableCash(1000000.00);
+        investor5.setFinancialGoals("Generate steady retirement income");
+        investor5.setRiskTolerance("conservative");
+        investor5.setInvestmentHorizon(10);
 
         List<PortfolioItem> portfolio5 = new ArrayList<>();
 
@@ -307,8 +332,7 @@ public class DataInitializer {
 
         System.out.println("✓ Sample data initialized successfully!");
         System.out.println("  - 5 sample investors created");
-        System.out.println("  - Investors: John Doe, Sarah Johnson, Michael Thompson, Lisa Anderson, Robert Miller");
-        System.out.println("  - Each investor has sample portfolio holdings and withdrawal history");
+        System.out.println("  - Login with: johndoe / password1, sarahj / password1, michaelt / password1, lisaa / password1, robertm / password1");
         System.out.println("  - H2 Console available at: http://localhost:8080/h2-console");
     }
 }

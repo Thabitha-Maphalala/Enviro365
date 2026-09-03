@@ -179,41 +179,82 @@ services. If the browser cannot be opened automatically, visit the URL manually.
 
 ### Run the project (Windows)
 
-Windows does not ship with `make` by default, so use the npm launcher instead — no extra install needed beyond Java, Maven, and Node.js from Prerequisites above:
+Windows does not ship with `make` by default. Two ways to run the system:
 
+**Option A — one-command launcher (try this first):**
 ```powershell
 npm.cmd run install:all
 npm.cmd run play
 ```
+This runs `scripts/play.ps1`, which installs dependencies, runs backend tests, starts the
+backend, API, and frontend, and opens `http://localhost:5173` automatically. **Press Enter in
+the launcher window to stop all services.**
 
-`npm.cmd run play` runs the PowerShell launcher in `scripts/play.ps1`, opens the website, and
-starts the backend, API, and frontend in separate service windows. **Press Enter in the launcher
-window to stop all services.**
+If the browser opens but shows "connection refused" or a blank page, one of the three services
+likely didn't finish starting before the browser opened, or a leftover process is blocking a
+port. Use Option B below to start each service manually — it's slower to set up but far easier
+to diagnose, since each window shows its own full output.
+
+**Option B — run each service manually (most reliable, recommended if Option A fails):**
+
+Open **three separate PowerShell windows**, one per service, and leave each running:
+
+**Window 1 — Backend**
+```powershell
+cd packages\backend
+mvn spring-boot:run
+```
+Wait for `Started BackendApplication` before moving on — the backend takes a few seconds to
+initialize the database and sample data.
+
+**Window 2 — API**
+```powershell
+cd packages\api
+npm.cmd run dev
+```
+
+**Window 3 — Frontend**
+```powershell
+cd packages\frontend
+npm.cmd run dev
+```
+Wait for Vite to print `Local: http://localhost:5173/`, then open that URL in your browser.
+
+To stop everything, close each window or press `Ctrl+C` in each one.
 
 If you'd rather use `make` on Windows, you can install it manually:
 ```powershell
 winget install GnuWin32.Make
 ```
 Then restart your terminal and run `make install` / `make play` as on macOS/Linux. Note that some
-job-control syntax in the Makefile may behave differently on native Windows shells — the npm
-launcher above is the more reliable path for Windows.
+job-control syntax in the Makefile may behave differently on native Windows shells — Option A or
+B above are more reliable on Windows.
 
 ### Run services individually (no browser auto-open)
 
+**macOS/Linux:**
 ```bash
 make run-all
 ```
 
-Alternatively, start each service by hand:
+**Windows:** see Option B above — the three-window manual approach is the individual-services
+method for Windows, and is also the best way to diagnose a startup failure. If `make play` /
+`npm.cmd run play` opens the browser but the site won't load, one of the three services likely
+crashed or hadn't finished starting. Run them individually to read the full output in each
+window and find the error.
 
-```bash
-cd packages/backend
-mvn spring-boot:run
-
-cd packages/frontend
-npm install
-npm run dev
+**Port already in use?** If any service fails to start with an "address already in use" /
+"port already in use" error, something is already running on that port (commonly leftover from
+a previous run). Free it up:
+```powershell
+netstat -ano | findstr :8080
 ```
+(replace `8080` with `5173` or `4000` for the frontend/API respectively). Note the PID in the
+last column, then run:
+```powershell
+taskkill /PID <the number you found> /F
+```
+Then retry starting that service.
 
 ---
 
@@ -231,6 +272,12 @@ config.
 
 **Windows: `make play` fails with a path or job-control error**
 Use the npm launcher (`npm.cmd run play`) instead — see the Windows section above.
+
+**Browser opens but shows "This site can't be reached"**
+The launcher opened the browser before all services finished starting, or one service crashed
+on startup. Its window may close automatically before you can read the error. Run each service
+individually instead — see "Run services individually" above — which keeps each terminal open
+so you can read the full startup output and find what failed.
 
 ---
 
@@ -312,7 +359,14 @@ Enviro365 was built to combine financial visibility, portfolio tracking, and wit
 
 ---
 
+## 📄 License
+
+*(Add your license here — e.g. MIT, Proprietary, etc.)*
+
+---
+
 <div align="center">
   <h2>✅ Built for smarter investing</h2>
   <p><strong>Enviro365</strong> helps users manage portfolios with confidence, clarity, and control.</p>
 </div>
+

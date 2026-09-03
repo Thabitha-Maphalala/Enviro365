@@ -11,4 +11,5 @@ public interface InvestorRepository extends JpaRepository<Investor, Long> {
     Optional<Investor> findByInvestorId(String investorId);
     Optional<Investor> findBySaId(String saId);
     Optional<Investor> findByEmail(String email);
+    Optional<Investor> findByUsername(String username);
 }
