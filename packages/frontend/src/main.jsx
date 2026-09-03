@@ -3,28 +3,7 @@ import ReactDOM from 'react-dom/client';
 import logo from './assets/logo.jpg';
 import './styles.css';
 
-const portfolioData = {
-  investorName: 'Alicia Thompson',
-  investorId: 'INV-1001',
-  dateOfBirth: '1985-04-18',
-  accountBalance: 3864500.0,
-  availableCash: 2629375.0,
-  holdings: [
-    { symbol: 'AAPL', name: 'Growth Stocks', type: 'Stock', quantity: 120, price: 2865.06, currency: 'ZAR' },
-    { symbol: 'MSFT', name: 'Value stock', type: 'Stock', quantity: 85, price: 6407.88, currency: 'ZAR' },
-    { symbol: 'V', name: 'income stock', type: 'Stock', quantity: 160, price: 4343.04, currency: 'ZAR' },
-    { symbol: 'BND', name: 'penny stock', type: 'Bond', quantity: 220, price: 1131.23, currency: 'ZAR' },
-  ],
-  creditScore: 742,
-  netWorth: 6493875.0,
-};
-
-const withdrawalHistory = [
-  { id: 'WD-1042', date: '2026-08-12', amount: 39200, duration: 12, interestRate: 7.2, interest: 2822, status: 'Approved' },
-  { id: 'WD-1031', date: '2026-07-08', amount: 67498, duration: 24, interestRate: 8.5, interest: 5731, status: 'Approved' },
-  { id: 'WD-1024', date: '2026-06-14', amount: 29799, duration: 9, interestRate: 6.8, interest: 2023, status: 'Pending' },
-  { id: 'WD-1017', date: '2026-05-30', amount: 81640, duration: 18, interestRate: 8.1, interest: 6589, status: 'Completed' },
-];
+const API_BASE = 'http://localhost:8080/api';
 
 const investmentDetails = {
   AAPL: {
@@ -36,6 +15,11 @@ const investmentDetails = {
     title: 'Value stock',
     description: 'Shares in an established company that may offer long-term value at a reasonable price.',
     risk: 'Moderate risk',
+  },
+  TSLA: {
+    title: 'Growth Stocks',
+    description: 'Shares in companies with the potential to grow revenue and earnings over time.',
+    risk: 'Moderate to high risk',
   },
   V: {
     title: 'income stock',
@@ -78,7 +62,7 @@ function App() {
   // Login state
   const [loginData, setLoginData] = useState({ username: '', password: '' });
   const [loginError, setLoginError] = useState('');
-  const [registeredUsers, setRegisteredUsers] = useState([]);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   // Registration page 1 state
   const [regPage1, setRegPage1] = useState({
@@ -104,6 +88,7 @@ function App() {
     netWorth: '',
   });
   const [regPage2Errors, setRegPage2Errors] = useState({});
+  const [isRegistering, setIsRegistering] = useState(false);
 
   // Dashboard state
   const [dashboardUser, setDashboardUser] = useState(null);
@@ -112,6 +97,7 @@ function App() {
   const [selectedDuration, setSelectedDuration] = useState('12');
   const [withdrawalReason, setWithdrawalReason] = useState('Emergency fund');
   const [withdrawalFormMessage, setWithdrawalFormMessage] = useState('');
+  const [withdrawalHistory, setWithdrawalHistory] = useState([]);
   const [showHistory, setShowHistory] = useState(false);
   const [dashboardView, setDashboardView] = useState('portfolio');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -120,15 +106,19 @@ function App() {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const chatNoticeKey = useRef('');
 
-  // Use user profile data if available, otherwise use default portfolio data
-  const currentPortfolioData = userProfile || portfolioData;
+  const currentPortfolioData = userProfile;
 
   const totalValue = useMemo(() => {
-    return currentPortfolioData.holdings.reduce((sum, item) => sum + item.quantity * item.price, 0) + currentPortfolioData.accountBalance;
+    if (!currentPortfolioData) return 0;
+    const holdingsValue = (currentPortfolioData.holdings || []).reduce(
+      (sum, item) => sum + item.quantity * item.price,
+      0
+    );
+    return holdingsValue + (currentPortfolioData.accountBalance || 0);
   }, [currentPortfolioData]);
 
   const formatZAR = (value) => {
-    return 'R' + value.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return 'R' + Number(value || 0).toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   };
 
   const addChatMessage = (message, sender = 'assistant') => {
@@ -136,10 +126,44 @@ function App() {
     setIsChatOpen(true);
   };
 
-  const currentAge = calculateAge(currentPortfolioData.dateOfBirth);
+  const currentAge = currentPortfolioData ? calculateAge(currentPortfolioData.dateOfBirth) : null;
+
+  // --- Backend helpers -----------------------------------------------------
+
+  const fetchWithdrawalHistory = async (investorId) => {
+    try {
+      const response = await fetch(`${API_BASE}/withdrawals/${investorId}`);
+      if (!response.ok) return;
+      const data = await response.json();
+      setWithdrawalHistory(
+        data.map((item) => ({
+          id: item.id,
+          date: item.createdAt,
+          amount: item.amount,
+          duration: item.durationMonths,
+          interestRate: item.interestRate,
+          interest: item.estimatedInterest,
+          status: item.status,
+        }))
+      );
+    } catch (err) {
+      console.error('Failed to load withdrawal history', err);
+    }
+  };
+
+  const refreshPortfolio = async (investorId) => {
+    try {
+      const response = await fetch(`${API_BASE}/portfolio/${investorId}`);
+      if (!response.ok) return;
+      const data = await response.json();
+      setUserProfile(data);
+    } catch (err) {
+      console.error('Failed to refresh portfolio', err);
+    }
+  };
 
   useEffect(() => {
-    if (authState !== 'dashboard' || !currentPortfolioData.dateOfBirth) return;
+    if (authState !== 'dashboard' || !currentPortfolioData?.dateOfBirth) return;
     const noticeKey = `${currentPortfolioData.investorId}-${currentPortfolioData.dateOfBirth}`;
     if (chatNoticeKey.current === noticeKey) return;
     chatNoticeKey.current = noticeKey;
@@ -164,13 +188,26 @@ function App() {
     addChatMessage('Use Menu to open Personal Information, Portfolio Overview, Withdrawal Form, or Learn More About Investments. I will also update you when important activities happen.');
   };
 
-  const handleChatSubmit = (event) => {
+  const handleChatSubmit = async (event) => {
     event.preventDefault();
     const message = chatInput.trim();
     if (!message) return;
 
     setChatMessages((messages) => [...messages, { id: Date.now(), message, sender: 'user' }]);
     setChatInput('');
+
+    try {
+      const response = await fetch(`${API_BASE}/chatbot/message?message=${encodeURIComponent(message)}`);
+      if (response.ok) {
+        const data = await response.json();
+        addChatMessage(data.message);
+        return;
+      }
+    } catch (err) {
+      console.error('Chatbot request failed', err);
+    }
+
+    // Fallback if the chatbot endpoint is unavailable
     const lowerMessage = message.toLowerCase();
     if (lowerMessage.includes('help') || lowerMessage.includes('navigate')) {
       showHelpMessage();
@@ -204,26 +241,39 @@ function App() {
     return errors;
   };
 
-  const handleLoginSubmit = (event) => {
+  const handleLoginSubmit = async (event) => {
     event.preventDefault();
     if (!loginData.username.trim() || !loginData.password.trim()) {
       setLoginError('Please enter your username and password.');
       return;
     }
-    const user = registeredUsers.find((account) => account.username === loginData.username.trim());
-    if (!user) {
-      setLoginError('User does not exist, create account');
-      return;
-    }
-    if (user.password !== loginData.password) {
-      setLoginError('Incorrect password. Please try again.');
-      return;
-    }
+
+    setIsLoggingIn(true);
     setLoginError('');
-    setUserProfile(user.profile);
-    setDashboardUser(user.username);
-    setAuthState('dashboard');
-    addChatMessage(`Welcome back, ${user.username}! Keep building toward your goals by reviewing your portfolio and learning about your investments.`);
+
+    try {
+      const response = await fetch(`${API_BASE}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: loginData.username.trim(), password: loginData.password }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        setLoginError(data.error || 'Login failed. Please try again.');
+        return;
+      }
+
+      setUserProfile(data);
+      setDashboardUser(data.investorName);
+      setAuthState('dashboard');
+      addChatMessage(`Welcome back, ${data.investorName}! Keep building toward your goals by reviewing your portfolio and learning about your investments.`);
+      fetchWithdrawalHistory(data.investorId);
+    } catch (err) {
+      setLoginError('Could not reach the server. Please check that the backend is running.');
+    } finally {
+      setIsLoggingIn(false);
+    }
   };
 
   const handlePage1Submit = (event) => {
@@ -235,9 +285,6 @@ function App() {
     } else if (!validatePassword(generatedPassword)) {
       errors.password = 'Password must contain at least one letter and one number';
     }
-    if (registeredUsers.some((account) => account.username === regPage1.username.trim())) {
-      errors.username = 'Username already exists';
-    }
     if (Object.keys(errors).length > 0) {
       setRegPage1Errors(errors);
       return;
@@ -246,7 +293,7 @@ function App() {
     setAuthState('register-page2');
   };
 
-  const handlePage2Submit = (event) => {
+  const handlePage2Submit = async (event) => {
     event.preventDefault();
     const errors = validatePage2();
     if (Object.keys(errors).length > 0) {
@@ -254,71 +301,97 @@ function App() {
       return;
     }
     setRegPage2Errors({});
-    
-    // Create user profile from registration data
-    const investorId = `INV-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
-    const newUserProfile = {
-      investorName: `${regPage1.firstName} ${regPage1.surname}`,
-      investorId: investorId,
-      dateOfBirth: regPage1.dateOfBirth,
-      saId: regPage1.saId,
-      occupation: regPage1.occupation,
-      address: regPage1.address,
-      email: regPage1.email,
-      cellPhone: regPage1.cellPhone,
-      accountBalance: Number(regPage2.netWorth) * 0.6, // 60% as account balance
-      availableCash: Number(regPage2.netWorth) * 0.4, // 40% as available cash
-      holdings: [
-        { symbol: 'AAPL', name: 'Growth Stocks', type: 'Stock', quantity: 50, price: 2865.06, currency: 'ZAR' },
-        { symbol: 'BND', name: 'penny stock', type: 'Bond', quantity: 100, price: 1131.23, currency: 'ZAR' },
-      ],
-      creditScore: Number(regPage2.creditScore),
-      netWorth: Number(regPage2.netWorth),
-      financialGoals: regPage2.financialGoals,
-      riskTolerance: regPage2.riskTolerance,
-      investmentHorizon: regPage2.investmentHorizon,
-    };
-    
-    setRegisteredUsers((users) => [
-      ...users,
-      { username: regPage1.username.trim(), password: generatedPassword, profile: newUserProfile },
-    ]);
-    setUserProfile(newUserProfile);
-    addChatMessage(`Welcome to Enviro365, ${regPage1.firstName}! Your profile has been created successfully. Use the Menu to explore your portfolio and investments.`);
-    setSuccessMessage(`Profile successfully created, welcome to ENVIRO365`);
-    setShowSuccessModal(true);
-    setTimeout(() => {
-      setShowSuccessModal(false);
-      setDashboardUser(`${regPage1.firstName} ${regPage1.surname}`);
-      setAuthState('dashboard');
-    }, 2000);
+    setIsRegistering(true);
+
+    try {
+      const response = await fetch(`${API_BASE}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: regPage1.username.trim(),
+          password: generatedPassword,
+          firstName: regPage1.firstName,
+          lastName: regPage1.surname,
+          dateOfBirth: regPage1.dateOfBirth,
+          saId: regPage1.saId,
+          occupation: regPage1.occupation,
+          address: regPage1.address,
+          email: regPage1.email,
+          phoneNumber: regPage1.cellPhone,
+          financialGoals: regPage2.financialGoals,
+          riskTolerance: regPage2.riskTolerance,
+          investmentHorizon: Number(regPage2.investmentHorizon),
+          creditScore: Number(regPage2.creditScore),
+          netWorth: Number(regPage2.netWorth),
+        }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        setRegPage2Errors({ general: data.error || 'Registration failed. Please try again.' });
+        return;
+      }
+
+      setUserProfile(data);
+      addChatMessage(`Welcome to Enviro365, ${regPage1.firstName}! Your profile has been created successfully. Use the Menu to explore your portfolio and investments.`);
+      setSuccessMessage(`Profile successfully created, welcome to ENVIRO365`);
+      setShowSuccessModal(true);
+      setTimeout(() => {
+        setShowSuccessModal(false);
+        setDashboardUser(data.investorName);
+        setAuthState('dashboard');
+        fetchWithdrawalHistory(data.investorId);
+      }, 2000);
+    } catch (err) {
+      setRegPage2Errors({ general: 'Could not reach the server. Please check that the backend is running.' });
+    } finally {
+      setIsRegistering(false);
+    }
   };
 
-  const handleWithdrawalSubmit = (event) => {
+  const handleWithdrawalSubmit = async (event) => {
     event.preventDefault();
     const amount = Number(selectedAmount);
-    if (!amount || amount <= 0) {
-      setWithdrawalFormMessage('Please enter a valid withdrawal amount.');
-      addChatMessage('Your withdrawal could not be submitted because the amount is not valid. Please review the amount and try again.');
-      return;
-    }
-    if (amount > currentPortfolioData.availableCash) {
-      setWithdrawalFormMessage('Withdrawal exceeds your available cash balance.');
-      addChatMessage('Your withdrawal could not be submitted because it exceeds your available cash balance.');
-      return;
-    }
-    if (currentAge !== null && currentAge < 21) {
-      setWithdrawalFormMessage('Withdrawals are restricted to users aged 21 and over.');
-      addChatMessage('Withdrawal restricted: users must be at least 21 years old to submit a withdrawal request.');
-      return;
-    }
+    const duration = Number(selectedDuration);
 
-    const interestRate = 7.4;
-    const interest = (amount * interestRate * Number(selectedDuration)) / (100 * 12);
-    setWithdrawalFormMessage(
-      `Withdrawal request submitted: ${formatZAR(amount)} for ${selectedDuration} months. Estimated interest: ${formatZAR(interest)}.`
-    );
-    addChatMessage(`Withdrawal request received for ${formatZAR(amount)} over ${selectedDuration} months. We will keep you updated on its progress.`);
+    try {
+      const response = await fetch(`${API_BASE}/withdrawals`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          investorId: currentPortfolioData.investorId,
+          amount,
+          reason: withdrawalReason,
+          durationMonths: duration,
+        }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        const reason = data.denialReason || 'Your withdrawal could not be processed.';
+        setWithdrawalFormMessage(reason);
+        addChatMessage(reason);
+        return;
+      }
+
+      setWithdrawalFormMessage(
+        `Withdrawal request submitted: ${formatZAR(data.amount)} for ${data.durationMonths} months. Estimated interest: ${formatZAR(data.estimatedInterest)}.`
+      );
+      addChatMessage(data.chatbotMessage || `Withdrawal request received for ${formatZAR(data.amount)}. We will keep you updated on its progress.`);
+
+      // Refresh balances and history from the backend so everything stays in sync
+      await refreshPortfolio(currentPortfolioData.investorId);
+      await fetchWithdrawalHistory(currentPortfolioData.investorId);
+    } catch (err) {
+      setWithdrawalFormMessage('Could not reach the server. Please check that the backend is running.');
+    }
+  };
+
+  const exportHistoryCsv = () => {
+    if (!currentPortfolioData?.investorId) return;
+    // Hits the real backend export endpoint directly so the download always
+    // reflects the full, persisted transaction history for this investor.
+    window.open(`${API_BASE}/export/withdrawal-history/${currentPortfolioData.investorId}`, '_blank');
   };
 
   const downloadCsv = (filename, rows) => {
@@ -333,21 +406,6 @@ function App() {
     link.download = filename;
     link.click();
     URL.revokeObjectURL(url);
-  };
-
-  const exportHistoryCsv = () => {
-    downloadCsv('withdrawal-history.csv', [
-      { RequestID: 'Request ID', Amount: 'Amount (ZAR)', Duration: 'Duration (months)', InterestRate: 'Interest Rate %', Interest: 'Interest (ZAR)', Status: 'Status', Date: 'Date' },
-      ...withdrawalHistory.map((item) => ({
-        RequestID: item.id,
-        Amount: item.amount,
-        Duration: item.duration,
-        InterestRate: item.interestRate,
-        Interest: item.interest,
-        Status: item.status,
-        Date: item.date,
-      })),
-    ]);
   };
 
   const exportCreditScoreCsv = () => {
@@ -395,8 +453,8 @@ function App() {
 
             {loginError && <p className="error-text">{loginError}</p>}
 
-            <button type="submit" className="primary-btn large-btn">
-              Login
+            <button type="submit" className="primary-btn large-btn" disabled={isLoggingIn}>
+              {isLoggingIn ? 'Logging in...' : 'Login'}
             </button>
           </form>
 
@@ -649,8 +707,10 @@ function App() {
               {regPage2Errors.netWorth && <span className="error-text">{regPage2Errors.netWorth}</span>}
             </label>
 
-            <button type="submit" className="primary-btn large-btn">
-              Complete Registration
+            {regPage2Errors.general && <p className="error-text">{regPage2Errors.general}</p>}
+
+            <button type="submit" className="primary-btn large-btn" disabled={isRegistering}>
+              {isRegistering ? 'Creating account...' : 'Complete Registration'}
             </button>
           </form>
 
@@ -680,7 +740,11 @@ function App() {
     );
   }
 
-  // Dashboard
+  // Dashboard — guard against rendering before a profile has loaded
+  if (!currentPortfolioData) {
+    return null;
+  }
+
   return (
     <main className="dashboard-shell">
       <header className="dashboard-topbar">
@@ -705,11 +769,20 @@ function App() {
           </button>
           <button
             type="button"
+            className="secondary-btn"
+            onClick={exportHistoryCsv}
+            title="Download all withdrawal transactions as CSV"
+          >
+            Download CSV
+          </button>
+          <button
+            type="button"
             className="secondary-btn" 
             onClick={() => {
               setAuthState('login');
               setDashboardUser(null);
               setUserProfile(null);
+              setWithdrawalHistory([]);
               setLoginData({ username: '', password: '' });
             }}
           >
@@ -823,7 +896,7 @@ function App() {
               </tr>
             </thead>
             <tbody>
-              {currentPortfolioData.holdings.map((item) => (
+              {(currentPortfolioData.holdings || []).map((item) => (
                 <tr key={item.symbol}>
                   <td>{item.name}</td>
                   <td><span className={`asset-type ${item.type.toLowerCase()}`}>{item.type}</span></td>
@@ -871,6 +944,12 @@ function App() {
           </form>
 
           {withdrawalFormMessage && <p className="message-box">{withdrawalFormMessage}</p>}
+
+          <div className="history-header" style={{ marginTop: '20px' }}>
+            <button type="button" className="secondary-btn" onClick={() => setShowHistory((current) => !current)}>
+              {showHistory ? 'Hide' : 'View'} Withdrawal History
+            </button>
+          </div>
         </div>
       </section>}
 
@@ -881,11 +960,11 @@ function App() {
               <h3>Learn More About Investments</h3>
               <p className="panel-subtitle">Understand the investments held in this portfolio.</p>
             </div>
-            <span className="tag">{currentPortfolioData.holdings.length} holdings</span>
+            <span className="tag">{(currentPortfolioData.holdings || []).length} holdings</span>
           </div>
 
           <div className="investment-grid">
-            {currentPortfolioData.holdings.map((item) => {
+            {(currentPortfolioData.holdings || []).map((item) => {
               const details = investmentDetails[item.symbol];
 
               return (
@@ -1007,6 +1086,11 @@ function App() {
                   <td>{item.status}</td>
                 </tr>
               ))}
+              {withdrawalHistory.length === 0 && (
+                <tr>
+                  <td colSpan="7">No withdrawals yet.</td>
+                </tr>
+              )}
             </tbody>
           </table>
         </section>
